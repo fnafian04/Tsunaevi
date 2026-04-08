@@ -1,145 +1,125 @@
-import React from 'react';
-import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity } from 'react-native';
-import { Camera, MapPin, Star, Users } from 'lucide-react-native';
-
-const destinationData = [
-  {
-    id: '1',
-    title: 'Batu Secret Zoo (JP 2)',
-    location: 'Batu, Kota Batu', // Udah diseragamkan
-    image: require('../../assets/images/jp2.webp'),
-    spots: 'Underwater Tunnel & Reefs',
-    rating: '4.8',
-    viewers: '12.5K',
-  },
-  {
-    id: '2',
-    title: 'Hawai Waterpark',
-    location: 'Singosari, Malang',
-    image: require('../../assets/images/hawai.jpg'),
-    spots: 'Wave Pool & Tsunami',
-    rating: '4.6',
-    viewers: '8.2K',
-  },
-  {
-    id: '3',
-    title: 'Predator Fun Park',
-    location: 'Junrejo, Batu',
-    image: require('../../assets/images/predator.webp'),
-    spots: 'Aquarium Reptil Air',
-    rating: '4.5',
-    viewers: '5.1K',
-  },
-];
+import { useState } from "react";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { DestinationList } from "../data/destinations";
+import { LocationList } from "../data/locations";
+import ItemSmall from "./ItemSmall";
+import ListHorizontal from "./ListHorizontal";
 
 export default function ListSpot({ theme }) {
-  const renderItem = ({ item }) => (
-    <TouchableOpacity 
-      style={[
-        styles.card, 
-        { 
-          backgroundColor: theme.card, 
-          borderColor: theme.border,
-          shadowColor: theme.shadow,
-          elevation: 5, 
-        }
-      ]} 
-      activeOpacity={0.8}>
-      <Image source={item.image} style={styles.cardImage} />
-      <View style={styles.cardContent}>
-        <Text style={[styles.cardTitle, { color: theme.textMain }]}>{item.title}</Text>
-        
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Star color="#FBBF24" size={14} fill="#FBBF24" />
-            <Text style={[styles.statText, { color: theme.textSub }]}>{item.rating}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Users color={theme.textSub} size={14} />
-            <Text style={[styles.statText, { color: theme.textSub }]}>{item.viewers} Views</Text>
-          </View>
-        </View>
-        
-        <View style={styles.infoRow}>
-          <MapPin color={theme.textSub} size={14} />
-          <Text style={[styles.infoText, { color: theme.textSub }]}>{item.location}</Text>
-        </View>
+  // STATE u/ menyimpan filter lokasi yang dipilih
+  const [selectedLocation, setSelectedLocation] = useState("all");
 
-        <View style={styles.infoRow}>
-          <Camera color={theme.primary} size={14} />
-          <Text style={[styles.infoText, { color: theme.primary, fontWeight: 'bold' }]}>
-            {item.spots}
-          </Text>
-        </View>
-      </View>
+  // filter Data berdasarkan state
+  const filteredData = selectedLocation === "all"
+    ? DestinationList
+    : DestinationList.filter(
+        (item) => item.city === LocationList.find((f) => f.id === selectedLocation)?.value
+      );
+
+  // memisahkan data u/ list horizontal (3 teratas)
+  const horizontalData = DestinationList.slice(0, 3); 
+  const verticalData = filteredData; 
+
+  // fungsi merender tombol filter
+  const renderLocationFilter = ({ item }) => (
+    <TouchableOpacity
+      style={[
+        styles.filterButton,
+        {
+          backgroundColor: selectedLocation === item.id ? theme.primary : theme.card,
+          borderColor: selectedLocation === item.id ? theme.primary : theme.border,
+        },
+      ]}
+      onPress={() => setSelectedLocation(item.id)}
+      activeOpacity={0.7}
+    >
+      <Text
+        style={[
+          styles.filterText,
+          { color: selectedLocation === item.id ? "#ffffff" : theme.textMain },
+        ]}
+      >
+        {item.name}
+      </Text>
     </TouchableOpacity>
   );
 
+  const ListHeader = () => (
+    <>
+      {/* filter lokasi */}
+      <View style={styles.filterContainer}>
+        <FlatList
+          data={LocationList}
+          keyExtractor={(item) => item.id}
+          renderItem={renderLocationFilter}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterListContent}
+        />
+      </View>
+
+      {/* list Horizontal menggunakan props data */}
+      <Text style={[styles.sectionTitle, { color: theme.textMain }]}>Spot Populer 🔥</Text>
+      <View style={styles.horizontalWrapper}>
+        <ListHorizontal data={horizontalData} />
+      </View>
+
+      {/* judul list Vertikal */}
+      <Text style={[styles.sectionTitle, { color: theme.textMain, marginTop: 10 }]}>
+        Semua Destinasi 🌊
+      </Text>
+    </>
+  );
+
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={destinationData}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      />
-    </View>
+    // komponen utama menggunakan FlatList agar tidak ada VirtualizedList bersarang di dalam ScrollView
+    <FlatList
+      data={verticalData}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => <ItemSmall item={item} theme={theme} />}
+      ListHeaderComponent={<ListHeader />}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.container}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    marginTop: 25,
+    paddingTop: 10,
     paddingHorizontal: 20,
+    paddingBottom: 30, // memberi ruang saat di scroll ke paling bawah
   },
-  card: {
-    borderRadius: 16,
-    marginBottom: 18,
-    flexDirection: 'row',
-    overflow: 'hidden',
+  filterContainer: {
+    marginBottom: 20,
+  },
+  filterListContent: {
+    paddingVertical: 4,
+  },
+  filterButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 6,
   },
-  cardImage: {
-    width: 110,
-    height: '100%',
-  },
-  cardContent: {
-    flex: 1,
-    padding: 15,
-    justifyContent: 'center',
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 6,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    gap: 12,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  statText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-    gap: 6,
-  },
-  infoText: {
+  filterText: {
     fontSize: 13,
+    fontWeight: "600",
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 12,
+  },
+  horizontalWrapper: {
+    marginBottom: 15,
+    marginHorizontal: -20, // Menarik container agar list bisa di-scroll full ke ujung layar
+    paddingLeft: 20,
+  },
+  verticalWrapper: {
+    marginTop: 5,
   },
 });

@@ -13,9 +13,7 @@ export default function App() {
     setIsDarkMode(!isDarkMode);
   };
 
-  const handleSearchPress = () => {
-    
-  };
+  const handleSearchPress = () => {};
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
@@ -83,15 +81,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingHorizontal: 12,
+    paddingTop: 12,
   },
   greeting: {
     fontSize: 14,
     marginBottom: 4,
   },
   title: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "900",
   },
   iconContainer: {
@@ -99,8 +97,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   descContainer: {
-    paddingHorizontal: 20,
-    marginTop: 15,
+    paddingHorizontal: 12,
+    marginTop: 8,
   },
   descText: {
     fontSize: 14,
@@ -110,10 +108,10 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: 20,
-    marginTop: 25,
-    paddingHorizontal: 15,
-    paddingVertical: 14,
+    marginHorizontal: 12,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
   },

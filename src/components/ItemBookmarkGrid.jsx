@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { StyleSheet, TouchableOpacity, Dimensions, View } from "react-native";
 import { Image } from "expo-image";
@@ -10,8 +11,10 @@ const { width } = Dimensions.get("window");
 const cardWidth = (width - 4) / 3; 
 
 const ItemBookmarkGrid = ({ item }) => {
+  const navigation = useNavigation();
   return (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9}>
+    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9}
+    onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
       <Image 
         style={styles.cardImage} 
         source={item.image} 

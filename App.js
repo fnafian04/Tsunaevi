@@ -1,14 +1,11 @@
 import React from "react";
-import Home from "./src/screens/Home";
-import Discover from "./src/screens/Discover";
-import Bookmark from "./src/screens/Bookmark";
-import Profile from "./src/screens/Profile";
+import { NavigationContainer } from "@react-navigation/native";
+import Router from "./src/navigation/Router";
 
 export default function App() {
-
-  //return <Home />; 
- 
-  //return <Profile />;
-  //return <Discover />;
-  //return <Bookmark />;
+  return (
+    <NavigationContainer>
+      <Router />
+    </NavigationContainer>
+  );
 }

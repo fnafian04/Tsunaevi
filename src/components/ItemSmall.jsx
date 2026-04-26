@@ -1,12 +1,15 @@
+import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { Camera, MapPin, Star, Users } from "lucide-react-native";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const ItemSmall = ({ item, theme }) => {
+  const navigation = useNavigation();
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, shadowColor: theme.shadow }]}
       activeOpacity={0.8}
+      onPress={() => navigation.navigate('SpotDetail', { spotId: item.id })}
     >
       <Image source={item.image} style={styles.cardImage} contentFit="cover" transition={200} />
       <View style={styles.cardContent}>

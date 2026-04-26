@@ -1,10 +1,13 @@
+import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { Bookmark } from "lucide-react-native";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
+  const navigation = useNavigation();
   return (
-    <View style={styles.cardItem}>
+    <TouchableOpacity style={styles.cardItem}
+    onPress={() => navigation.navigate('SpotDetail', { spotId: item.id })}>
       <Image source={item.image} style={styles.cardImage} contentFit="cover" transition={300} />
       <View style={styles.overlayContainer}>
         <View style={styles.cardContent}>
@@ -20,7 +23,7 @@ const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
           </View>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

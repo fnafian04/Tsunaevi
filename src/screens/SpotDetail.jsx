@@ -1,9 +1,8 @@
-import React, { useState } from "react";
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Dimensions } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ArrowLeft, Heart, MessageCircle, Bookmark, Share2, MapPin, Star, Users } from "lucide-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
+import { ArrowLeft, Bookmark, Heart, MapPin, MessageCircle, Share2, Star, Users } from "lucide-react-native";
+import { useRef, useState } from "react";
+import { Animated, Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import colors from "../../assets/theme/colors";
 import { DestinationList } from "../data/destinations";
 
@@ -15,37 +14,53 @@ const SpotDetail = ({ route }) => {
   const { spotId } = route.params;
   const spot = DestinationList.find((item) => item.id === spotId);
 
-  // State untuk tombol interaksi ala IG
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
+
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const diffClampY = Animated.diffClamp(scrollY, 0, 80);
+
+  const headerY = diffClampY.interpolate({
+    inputRange: [0, 80],
+    outputRange: [0, -100],
+  });
+
+  const bottomBarY = diffClampY.interpolate({
+    inputRange: [0, 80],
+    outputRange: [0, 100],
+  });
 
   if (!spot) return null;
 
   return (
     <View style={styles.container}>
-      {/* Tombol Back Melayang */}
-      <View style={styles.headerAbsolute}>
+      {/* Header animated */}
+      <Animated.View style={[styles.headerAbsolute, { transform: [{ translateY: headerY }] }]}>
         <TouchableOpacity style={styles.iconCircle} onPress={() => navigation.goBack()}>
           <ArrowLeft color={theme.textMain} size={22} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconCircle}>
           <Share2 color={theme.textMain} size={22} />
         </TouchableOpacity>
-      </View>
+      </Animated.View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* Gambar Full Width */}
+      {/* Animated ScrollView */}
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 100 }}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16}
+      >
         <Image style={styles.imageHeader} source={spot.image} contentFit="cover" transition={300} />
 
         <View style={styles.contentContainer}>
-          {/* Judul & Lokasi */}
           <Text style={styles.title}>{spot.title}</Text>
           <View style={styles.locationRow}>
             <MapPin color={theme.primary} size={16} />
             <Text style={styles.locationText}>{spot.city}</Text>
           </View>
 
-          {/* Stats (Rating & Views) */}
           <View style={styles.statsContainer}>
             <View style={styles.statBox}>
               <Star color="#FBBF24" fill="#FBBF24" size={20} />
@@ -64,18 +79,22 @@ const SpotDetail = ({ route }) => {
             </View>
           </View>
 
-          {/* Deskripsi */}
           <Text style={styles.sectionTitle}>Tentang Spot Ini</Text>
+          {/* Long text for scroll test */}
           <Text style={styles.description}>
-            Jelajahi keindahan tersembunyi dan pesona bawah air di {spot.title}. 
-            Destinasi yang terletak di kawasan {spot.city} ini menawarkan pengalaman visual yang luar biasa, 
-            sangat cocok untuk diabadikan dalam galeri Tsunaevi Anda. Siapkan kamera terbaikmu! 🌊✨
+            Jelajahi keindahan tersembunyi dan pesona bawah air di {spot.title}. Destinasi yang terletak di kawasan {spot.city} ini menawarkan pengalaman visual yang luar biasa, sangat cocok untuk diabadikan dalam galeri Tsunaevi Anda.
+            Siapkan kamera terbaikmu! 🌊✨
+            {"\n\n"}
+            Fasilitas yang disediakan sangat lengkap, mulai dari lorong kaca raksasa yang memungkinkan Anda melihat hiu dan pari manta berenang bebas di atas kepala, hingga area edukasi interaktif untuk anak-anak. Terdapat juga restoran
+            dengan pemandangan langsung ke dalam akuarium utama, memberikan pengalaman bersantap yang tidak akan terlupakan.
+            {"\n\n"}
+            Jangan lupa untuk mencoba wahana interaktif di mana Anda bisa menyentuh bintang laut dan berbagai biota laut dangkal lainnya di bawah pengawasan ahli.
           </Text>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
-      {/* Bottom Action Bar (Like, Comment, Bookmark) */}
-      <View style={styles.bottomBar}>
+      {/* Bottom bar animated */}
+      <Animated.View style={[styles.bottomBar, { transform: [{ translateY: bottomBarY }] }]}>
         <View style={styles.actionLeft}>
           <TouchableOpacity onPress={() => setIsLiked(!isLiked)} style={styles.actionBtn}>
             <Heart color={isLiked ? "#EF4444" : theme.textMain} fill={isLiked ? "#EF4444" : "transparent"} size={26} />
@@ -87,7 +106,7 @@ const SpotDetail = ({ route }) => {
         <TouchableOpacity onPress={() => setIsBookmarked(!isBookmarked)} style={styles.actionBtn}>
           <Bookmark color={isBookmarked ? theme.primary : theme.textMain} fill={isBookmarked ? theme.primary : "transparent"} size={26} />
         </TouchableOpacity>
-      </View>
+      </Animated.View>
     </View>
   );
 };
@@ -110,7 +129,19 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 12, color: theme.textSub },
   sectionTitle: { fontSize: 18, fontWeight: "bold", color: theme.textMain, marginBottom: 10 },
   description: { fontSize: 15, lineHeight: 24, color: theme.textSub, textAlign: "justify" },
-  bottomBar: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 15, backgroundColor: theme.background, borderTopWidth: 1, borderTopColor: theme.border },
+  bottomBar: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: theme.background,
+    borderTopWidth: 1,
+    borderTopColor: theme.border,
+  },
   actionLeft: { flexDirection: "row", gap: 20 },
   actionBtn: { padding: 5 },
 });

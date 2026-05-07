@@ -1,43 +1,54 @@
-import React from "react";
-import { StyleSheet, Text, View, FlatList } from "react-native";
+import { Droplets, Search, Sparkles } from "lucide-react-native";
+import { useRef } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Search, Sparkles, Droplets } from "lucide-react-native";
-import { DestinationList } from "../data/destinations";
-import ItemGrid from "../components/ItemGrid";
 import colors from "../../assets/theme/colors";
+import ItemGrid from "../components/ItemGrid";
+import { DestinationList } from "../data/destinations";
 
 const theme = colors.light;
 
 const Discover = () => {
-  const renderHeader = () => (
-    <View style={styles.headerContainer}>
+  // Setup scroll animation
+  const scrollY = useRef(new Animated.Value(0)).current;
 
-      <View style={[styles.bar, { borderColor: theme.primary + "33" }]}>
-        <Search size={18} color={theme.textSub} />
-        <Text style={styles.placeholder}>Cari</Text>
-      </View>
+  const diffClampY = Animated.diffClamp(scrollY, 0, 100);
 
-      <View style={styles.seaEffects}>
-        <Sparkles size={14} color={theme.primary + "55"} />
-        <View style={styles.dotSeparator} />
-        <Droplets size={14} color={theme.primary + "66"} />
-        <View style={styles.dotSeparator} />
-        <Sparkles size={12} color={theme.primary + "33"} />
-      </View>
-    </View>
-  );
+  const headerY = diffClampY.interpolate({
+    inputRange: [0, 100],
+    outputRange: [0, -100],
+    extrapolate: "clamp",
+  });
 
   return (
     <SafeAreaView style={styles.container}>
-      <FlatList
+      {/* Header animated */}
+      <Animated.View style={[styles.headerContainer, { transform: [{ translateY: headerY }] }]}>
+        <View style={[styles.bar, { borderColor: theme.primary + "33" }]}>
+          <Search size={18} color={theme.textSub} />
+          <Text style={styles.placeholder}>Cari gelombang baru...</Text>
+        </View>
+
+        <View style={styles.seaEffects}>
+          <Sparkles size={14} color={theme.primary + "55"} />
+          <View style={styles.dotSeparator} />
+          <Droplets size={14} color={theme.primary + "66"} />
+          <View style={styles.dotSeparator} />
+          <Sparkles size={12} color={theme.primary + "33"} />
+        </View>
+      </Animated.View>
+
+      {/* Animated FlatList tracking scroll */}
+      <Animated.FlatList
         data={DestinationList}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ItemGrid item={item} />}
-        numColumns={3} // 3 Kolom
+        numColumns={3}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={renderHeader}
         contentContainerStyle={styles.listContent}
         columnWrapperStyle={styles.columnWrapper}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16} // Smooth animation
       />
     </SafeAreaView>
   );
@@ -48,6 +59,12 @@ export default Discover;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
   headerContainer: {
+    position: "absolute", // Melayang di atas
+    top: 30, // SafeArea offset
+    left: 0,
+    right: 0,
+    zIndex: 1000,
+    backgroundColor: theme.background,
     paddingHorizontal: 15,
     paddingTop: 15,
     paddingBottom: 20,
@@ -59,23 +76,16 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: "center",
     backgroundColor: theme.card,
-    borderRadius: 16, 
+    borderRadius: 16,
     borderWidth: 1.5,
     width: "100%",
   },
   placeholder: { fontSize: 14, color: theme.textSub },
-  listContent: { paddingBottom: 20 },
+  listContent: {
+    paddingTop: 130, // Jangan ketutup header
+    paddingBottom: 20,
+  },
   columnWrapper: { gap: 2 },
-  seaEffects: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 15,
-    gap: 8,
-  },
-  dotSeparator: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: theme.primary + "22",
-  },
+  seaEffects: { flexDirection: "row", alignItems: "center", marginTop: 15, gap: 8 },
+  dotSeparator: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: theme.primary + "22" },
 });

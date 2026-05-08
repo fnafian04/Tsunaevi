@@ -1,14 +1,18 @@
-import React from "react";
-import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Home as HomeIcon, Compass, Bookmark as BookmarkIcon, User } from "lucide-react-native";
+import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
+import { Bookmark as BookmarkIcon, Compass, Home as HomeIcon, User } from "lucide-react-native";
 import colors from "../../assets/theme/colors";
 
 // Import Screens Bab 4
-import Home from "../screens/Home";
-import Discover from "../screens/Discover";
+import AddSpotForm from "../screens/AddSpotForm";
 import Bookmark from "../screens/Bookmark";
+import Discover from "../screens/Discover";
+import Home from "../screens/Home";
+import Login from "../screens/Login";
 import Profile from "../screens/Profile";
+import Register from "../screens/Register";
+import Search from "../screens/Search";
+import SplashScreen from "../screens/SplashScreen";
 import SpotDetail from "../screens/SpotDetail";
 
 const Tab = createBottomTabNavigator();
@@ -21,7 +25,7 @@ function MainApp() {
         tabBarShowLabel: true,
         tabBarActiveTintColor: colors.light.primary,
         tabBarInactiveTintColor: colors.light.textSub,
-        tabBarStyle: { 
+        tabBarStyle: {
           backgroundColor: colors.light.background,
           borderTopColor: colors.light.border,
           height: 72, // Sedikit lebih tinggi untuk ruang gerak
@@ -36,37 +40,37 @@ function MainApp() {
         headerShown: false,
       }}
     >
-      <Tab.Screen 
-        name="Home" 
-        component={Home} 
-        options={{ 
+      <Tab.Screen
+        name="Home"
+        component={Home}
+        options={{
           tabBarLabel: "Beranda",
-          tabBarIcon: ({ color }) => <HomeIcon color={color} size={24} /> 
-        }} 
+          tabBarIcon: ({ color }) => <HomeIcon color={color} size={24} />,
+        }}
       />
-      <Tab.Screen 
-        name="Discover" 
-        component={Discover} 
-        options={{ 
+      <Tab.Screen
+        name="Discover"
+        component={Discover}
+        options={{
           tabBarLabel: "Jelajahi", // Sudah diganti jadi Jelajahi
-          tabBarIcon: ({ color }) => <Compass color={color} size={24} /> 
-        }} 
+          tabBarIcon: ({ color }) => <Compass color={color} size={24} />,
+        }}
       />
-      <Tab.Screen 
-        name="Bookmark" 
-        component={Bookmark} 
-        options={{ 
+      <Tab.Screen
+        name="Bookmark"
+        component={Bookmark}
+        options={{
           tabBarLabel: "Tersimpan",
-          tabBarIcon: ({ color }) => <BookmarkIcon color={color} size={24} /> 
-        }} 
+          tabBarIcon: ({ color }) => <BookmarkIcon color={color} size={24} />,
+        }}
       />
-      <Tab.Screen 
-        name="Profile" 
-        component={Profile} 
-        options={{ 
+      <Tab.Screen
+        name="Profile"
+        component={Profile}
+        options={{
           tabBarLabel: "Profil",
-          tabBarIcon: ({ color }) => <User color={color} size={24} /> 
-        }} 
+          tabBarIcon: ({ color }) => <User color={color} size={24} />,
+        }}
       />
     </Tab.Navigator>
   );
@@ -74,16 +78,21 @@ function MainApp() {
 
 const Router = () => {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName="SplashScreen">
+      <Stack.Screen name="SplashScreen" component={SplashScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
+      <Stack.Screen name="Register" component={Register} options={{ headerShown: false }} />
       <Stack.Screen name="MainApp" component={MainApp} options={{ headerShown: false }} />
-      <Stack.Screen 
-        name="SpotDetail" 
-        component={SpotDetail} 
-        options={{ 
-          headerShown: false, 
-          ...TransitionPresets.SlideFromRightIOS
-        }} 
+      <Stack.Screen
+        name="SpotDetail"
+        component={SpotDetail}
+        options={{
+          headerShown: false,
+          ...TransitionPresets.SlideFromRightIOS,
+        }}
       />
+      <Stack.Screen name="SearchPage" component={Search} options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }} />
+      <Stack.Screen name="AddSpot" component={AddSpotForm} options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }} />
     </Stack.Navigator>
   );
 };

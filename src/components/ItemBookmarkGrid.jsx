@@ -1,26 +1,19 @@
 import { useNavigation } from "@react-navigation/native";
-import React from "react";
-import { StyleSheet, TouchableOpacity, Dimensions, View } from "react-native";
 import { Image } from "expo-image";
 import { Bookmark } from "lucide-react-native";
+import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
 import colors from "../../assets/theme/colors";
 
-const theme = colors.light;
+const theme = colors.light; // eslint-disable-line no-unused-vars
 const { width } = Dimensions.get("window");
 
-const cardWidth = (width - 4) / 3; 
+const cardWidth = (width - 4) / 3;
 
 const ItemBookmarkGrid = ({ item }) => {
   const navigation = useNavigation();
   return (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9}
-    onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
-      <Image 
-        style={styles.cardImage} 
-        source={item.image} 
-        contentFit="cover" 
-        transition={300} 
-      />
+    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9} onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
+      <Image style={styles.cardImage} source={item.image} contentFit="cover" transition={300} />
 
       <View style={styles.iconOverlay}>
         <Bookmark color="#FFFFFF" fill="#FFFFFF" size={14} style={styles.iconShadow} />
@@ -35,7 +28,7 @@ const styles = StyleSheet.create({
   cardItem: {
     width: cardWidth,
     height: cardWidth, // Bikin kartu visual jadi kotak sempurna (1:1)
-    marginBottom: 2, 
+    marginBottom: 2,
     position: "relative",
   },
   cardImage: {

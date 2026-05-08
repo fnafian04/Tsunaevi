@@ -1,12 +1,12 @@
-import React from "react";
-import { StyleSheet, Text, View, TouchableOpacity, FlatList } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Settings, Menu } from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { ProfileData } from "../data/profiledata";
-import { DestinationList } from "../data/destinations";
-import ItemGrid from "../components/ItemGrid";
+import { Menu, Plus, Settings } from "lucide-react-native";
+import { FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
+import ItemGrid from "../components/ItemGrid";
+import { DestinationList } from "../data/destinations";
+import { ProfileData } from "../data/profiledata";
 
 const theme = colors.light;
 
@@ -19,6 +19,7 @@ const formatNumber = (number) => {
 };
 
 const Profile = () => {
+  const navigation = useNavigation();
   const historyData = DestinationList.slice(1);
 
   const renderHeader = () => (
@@ -27,8 +28,12 @@ const Profile = () => {
       <View style={styles.topBar}>
         <Text style={styles.username}>{ProfileData.username}</Text>
         <View style={styles.topBarIcons}>
-          <TouchableOpacity><Settings color={theme.textMain} size={24} /></TouchableOpacity>
-          <TouchableOpacity style={{ marginLeft: 15 }}><Menu color={theme.textMain} size={24} /></TouchableOpacity>
+          <TouchableOpacity>
+            <Settings color={theme.textMain} size={24} />
+          </TouchableOpacity>
+          <TouchableOpacity style={{ marginLeft: 15 }}>
+            <Menu color={theme.textMain} size={24} />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -54,7 +59,9 @@ const Profile = () => {
       {/* Bio / Info Singkat */}
       <View style={styles.bioSection}>
         <Text style={styles.name}>{ProfileData.name}</Text>
-        <Text style={styles.bio}>Sea Enthusiast 🌊{"\n"}Bergabung sejak {ProfileData.createdAt}</Text>
+        <Text style={styles.bio}>
+          Sea Enthusiast 🌊{"\n"}Bergabung sejak {ProfileData.createdAt}
+        </Text>
       </View>
 
       {/* Action Buttons: Edit & Share */}
@@ -86,6 +93,9 @@ const Profile = () => {
         contentContainerStyle={styles.listContent}
         columnWrapperStyle={styles.columnWrapper}
       />
+      <Pressable style={({ pressed }) => [styles.floatingButton, { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] }]} onPress={() => navigation.navigate("AddSpot")}>
+        <Plus color="#FFFFFF" size={24} />
+      </Pressable>
     </SafeAreaView>
   );
 };
@@ -114,4 +124,17 @@ const styles = StyleSheet.create({
   gridTitle: { fontSize: 14, fontWeight: "bold", color: theme.textMain },
   listContent: { paddingBottom: 20 },
   columnWrapper: { gap: 2 },
+  floatingButton: {
+    backgroundColor: theme.primary,
+    padding: 15,
+    position: "absolute",
+    bottom: 20,
+    right: 20,
+    borderRadius: 30,
+    elevation: 5,
+    shadowColor: theme.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+  },
 });

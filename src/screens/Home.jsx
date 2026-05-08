@@ -65,7 +65,7 @@ export default function Home() {
         activeOpacity={0.8}
       >
         <Search color={theme.textSub} size={20} />
-        <Text style={[styles.searchText, { color: theme.textSub }]}>Temukan spot bawah air...</Text>
+        <Text style={[styles.searchText, { color: theme.textSub }]}>Cari...</Text>
       </TouchableOpacity>
 
       <ListSpot theme={theme} />

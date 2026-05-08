@@ -1,6 +1,7 @@
+import { useNavigation } from "@react-navigation/native";
 import { Droplets, Search, Sparkles } from "lucide-react-native";
 import { useRef } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
 import ItemGrid from "../components/ItemGrid";
@@ -9,6 +10,7 @@ import { DestinationList } from "../data/destinations";
 const theme = colors.light;
 
 const Discover = () => {
+  const navigation = useNavigation();
   // Setup scroll animation
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -24,10 +26,14 @@ const Discover = () => {
     <SafeAreaView style={styles.container}>
       {/* Header animated */}
       <Animated.View style={[styles.headerContainer, { transform: [{ translateY: headerY }] }]}>
-        <View style={[styles.bar, { borderColor: theme.primary + "33" }]}>
-          <Search size={18} color={theme.textSub} />
-          <Text style={styles.placeholder}>Cari gelombang baru...</Text>
-        </View>
+        {/* Bungkus dengan Pressable agar bisa diklik */}
+        <Pressable onPress={() => navigation.navigate("SearchPage")} style={{ width: "100%" }}>
+          <View style={[styles.bar, { borderColor: theme.primary + "33" }]}>
+            <Search size={18} color={theme.textSub} />
+            <Text style={styles.placeholder}>Cari...</Text>
+          </View>
+        </Pressable>
+        {/* Efek sea biarkan seperti semula */}
 
         <View style={styles.seaEffects}>
           <Sparkles size={14} color={theme.primary + "55"} />

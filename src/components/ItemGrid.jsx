@@ -1,33 +1,34 @@
 import { useNavigation } from "@react-navigation/native";
-import React from "react";
-import { StyleSheet, Text, View, TouchableOpacity, Dimensions } from "react-native";
 import { Image } from "expo-image";
-import { MapPin, Ticket, Star, Users } from "lucide-react-native";
+import { MapPin, Star, Ticket, Users } from "lucide-react-native";
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import colors from "../../assets/theme/colors";
 
-const theme = colors.light;
+const theme = colors.light; // eslint-disable-line no-unused-vars
 const { width } = Dimensions.get("window");
 
-const cardWidth = (width - 4) / 3; 
+const cardWidth = (width - 4) / 3;
 
 const ItemGrid = ({ item }) => {
   const navigation = useNavigation();
   return (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9}
-    onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
+    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9} onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
       <Image style={styles.cardImage} source={item.image} contentFit="cover" transition={300} />
-      
+
       <View style={styles.textOverlay}>
         <View style={styles.textStack}>
           <View style={styles.infoRow}>
             <Ticket color="#FFFFFF" size={10} style={styles.iconShadow} />
-            <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
+            <Text style={styles.title} numberOfLines={1}>
+              {item.title}
+            </Text>
           </View>
-          
 
           <View style={styles.infoRow}>
             <MapPin color="#E2E8F0" size={10} style={styles.iconShadow} />
-            <Text style={styles.locationText} numberOfLines={1}>{item.city}</Text>
+            <Text style={styles.locationText} numberOfLines={1}>
+              {item.city}
+            </Text>
           </View>
 
           <View style={[styles.infoRow, { marginTop: 2 }]}>

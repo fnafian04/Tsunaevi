@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { DestinationList } from "../data/destinations";
+import axios from "axios";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { LocationList } from "../data/locations";
 import ItemSmall from "./ItemSmall";
 import ListHorizontal from "./ListHorizontal";
@@ -8,17 +9,36 @@ import ListHorizontal from "./ListHorizontal";
 export default function ListSpot({ theme }) {
   // STATE u/ menyimpan filter lokasi yang dipilih
   const [selectedLocation, setSelectedLocation] = useState("all");
+  const [spotData, setSpotData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const getSpots = async () => {
+    try {
+      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
+      const spotsWithId = response.data.map((spot, index) => ({
+        ...spot,
+        id: (index + 1).toString(),
+      }));
+      setSpotData(spotsWithId);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      getSpots();
+    }, []),
+  );
 
   // filter Data berdasarkan state
-  const filteredData = selectedLocation === "all"
-    ? DestinationList
-    : DestinationList.filter(
-        (item) => item.city === LocationList.find((f) => f.id === selectedLocation)?.value
-      );
+  const filteredData = selectedLocation === "all" ? spotData : spotData.filter((item) => item.city === LocationList.find((f) => f.id === selectedLocation)?.value);
 
   // memisahkan data u/ list horizontal (3 teratas)
-  const horizontalData = DestinationList.slice(0, 3); 
-  const verticalData = filteredData; 
+  const horizontalData = spotData.slice(0, 3);
+  const verticalData = filteredData;
 
   // fungsi merender tombol filter
   const renderLocationFilter = ({ item }) => (
@@ -33,14 +53,7 @@ export default function ListSpot({ theme }) {
       onPress={() => setSelectedLocation(item.id)}
       activeOpacity={0.7}
     >
-      <Text
-        style={[
-          styles.filterText,
-          { color: selectedLocation === item.id ? "#ffffff" : theme.textMain },
-        ]}
-      >
-        {item.name}
-      </Text>
+      <Text style={[styles.filterText, { color: selectedLocation === item.id ? "#ffffff" : theme.textMain }]}>{item.name}</Text>
     </TouchableOpacity>
   );
 
@@ -48,14 +61,7 @@ export default function ListSpot({ theme }) {
     <>
       {/* filter lokasi */}
       <View style={styles.filterContainer}>
-        <FlatList
-          data={LocationList}
-          keyExtractor={(item) => item.id}
-          renderItem={renderLocationFilter}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterListContent}
-        />
+        <FlatList data={LocationList} keyExtractor={(item) => item.id} renderItem={renderLocationFilter} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterListContent} />
       </View>
 
       {/* list Horizontal menggunakan props data */}
@@ -65,22 +71,26 @@ export default function ListSpot({ theme }) {
       </View>
 
       {/* judul list Vertikal */}
-      <Text style={[styles.sectionTitle, { color: theme.textMain, marginTop: 10 }]}>
-        Semua Destinasi 🌊
-      </Text>
+      <Text style={[styles.sectionTitle, { color: theme.textMain, marginTop: 10 }]}>Semua Destinasi 🌊</Text>
     </>
   );
 
   return (
     // komponen utama menggunakan FlatList agar tidak ada VirtualizedList bersarang di dalam ScrollView
-    <FlatList
-      data={verticalData}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <ItemSmall item={item} theme={theme} />}
-      ListHeaderComponent={<ListHeader />}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    />
+    loading ? (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    ) : (
+      <FlatList
+        data={verticalData}
+        keyExtractor={(item) => item.id?.toString()}
+        renderItem={({ item }) => <ItemSmall item={item} theme={theme} />}
+        ListHeaderComponent={<ListHeader />}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      />
+    )
   );
 }
 

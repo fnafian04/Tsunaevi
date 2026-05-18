@@ -12,8 +12,9 @@ const cardWidth = (width - 4) / 3;
 const ItemBookmarkGrid = ({ item }) => {
   const navigation = useNavigation();
   return (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9} onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
-      <Image style={styles.cardImage} source={item.image} contentFit="cover" transition={300} />
+    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9} onPress={() => navigation.navigate("SpotDetail", { spot: item })}>
+      {/* V-- Ubah bagian source ini biar support data lokal & API --V */}
+      <Image style={styles.cardImage} source={typeof item.image === "string" ? { uri: item.image } : item.image} contentFit="cover" transition={300} />
 
       <View style={styles.iconOverlay}>
         <Bookmark color="#FFFFFF" fill="#FFFFFF" size={14} style={styles.iconShadow} />

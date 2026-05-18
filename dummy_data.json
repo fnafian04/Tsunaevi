@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Batu Secret Zoo",
+    "city": "Batu",
+    "category": "Akuarium",
+    "content": "Fasilitas yang disediakan sangat lengkap, mulai dari lorong kaca raksasa yang memungkinkan Anda melihat hiu dan pari manta berenang bebas di atas kepala.",
+    "image": "https://images.unsplash.com/photo-1582967788606-a171c1080cb0?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.8,
+    "viewers": 12500
+  },
+  {
+    "title": "Hawai Waterpark",
+    "city": "Singosari",
+    "category": "Waterpark",
+    "content": "Taman air terbesar di Malang dengan berbagai wahana seru seperti Waikiki Beach (kolam ombak buatan) dan seluncuran air ekstrem yang cocok untuk keluarga.",
+    "image": "https://images.unsplash.com/photo-1560090995-01632a28895b?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.6,
+    "viewers": 8400
+  },
+  {
+    "title": "Predator Fun Park",
+    "city": "Junrejo",
+    "category": "Taman Hiburan",
+    "content": "Taman bermain dengan berbagai atraksi keluarga dan wahana permainan yang seru untuk anak-anak dan dewasa.",
+    "image": "https://images.unsplash.com/photo-1539571696357-c8fbb498aa5f?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.5,
+    "viewers": 5100
+  },
+  {
+    "title": "Kolam Renang Dau Lestari",
+    "city": "Dau",
+    "category": "Kolam Renang",
+    "content": "Kolam renang modern dengan fasilitas lengkap termasuk area bermain anak, whirlpool, dan sauna.",
+    "image": "https://images.unsplash.com/photo-1576610616656-d3aa5d1f4534?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.3,
+    "viewers": 3800
+  },
+  {
+    "title": "Pantai Tanjung Penyu",
+    "city": "Malang Selatan",
+    "category": "Pantai",
+    "content": "Pantai dengan pasir putih yang indah dan pemandangan sunset yang menakjubkan, sempurna untuk foto dan bersantai.",
+    "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.7,
+    "viewers": 9500
+  },
+  {
+    "title": "Jatim Park 2",
+    "city": "Batu",
+    "category": "Taman Hiburan",
+    "content": "Taman hiburan keluarga dengan berbagai zona wahana menarik dan pertunjukan interaktif yang edukatif.",
+    "image": "https://images.unsplash.com/photo-1549414564-daf1e82fcc64?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.6,
+    "viewers": 11200
+  },
+  {
+    "title": "Coban Rondо Waterfall",
+    "city": "Singosari",
+    "category": "Alam",
+    "content": "Air terjun yang indah dengan kolam alami untuk bermain air dan hiking trail yang menyenangkan di hutan tropis.",
+    "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.9,
+    "viewers": 7600
+  },
+  {
+    "title": "Eco Green Park",
+    "city": "Junrejo",
+    "category": "Taman",
+    "content": "Taman ekowisata dengan berbagai atraksi edukatif tentang lingkungan dan area bermain yang ramah anak.",
+    "image": "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.4,
+    "viewers": 4200
+  },
+  {
+    "title": "Museum Angkut",
+    "city": "Batu",
+    "category": "Museum",
+    "content": "Museum transportasi interaktif dengan koleksi kendaraan dari berbagai era dan zona yang edukatif.",
+    "image": "https://images.unsplash.com/photo-150784272343-583f20270319?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.7,
+    "viewers": 10800
+  },
+  {
+    "title": "Air Terjun Coban Talun",
+    "city": "Dau",
+    "category": "Alam",
+    "content": "Air terjun yang eksotis dengan tiga tingkat yang bisa diakses dengan jembatan gantung dan trek hiking.",
+    "image": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.8,
+    "viewers": 6900
+  },
+  {
+    "title": "Selecta Recreational Park",
+    "city": "Malang Selatan",
+    "category": "Taman Hiburan",
+    "content": "Taman rekreasi dengan pemandangan alam yang spektakuler dan berbagai wahana untuk seluruh keluarga.",
+    "image": "https://images.unsplash.com/photo-1511379938547-c1f69b13d835?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.5,
+    "viewers": 8100
+  },
+  {
+    "title": "Kebun Bunga Celosia",
+    "city": "Singosari",
+    "category": "Taman",
+    "content": "Kebun bunga tematik dengan berbagai jenis tanaman hias dan spot foto yang Instagrammable.",
+    "image": "https://images.unsplash.com/photo-1585493899236-ede5d45b925f?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.3,
+    "viewers": 5300
+  },
+  {
+    "title": "Batu Night Spectacular",
+    "city": "Batu",
+    "category": "Taman Malam",
+    "content": "Taman hiburan malam yang spektakuler dengan berbagai atraksi cahaya dan pertunjukan yang memukau.",
+    "image": "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.6,
+    "viewers": 13500
+  },
+  {
+    "title": "Taman Rekreasi Sengkaling",
+    "city": "Junrejo",
+    "category": "Taman",
+    "content": "Taman rekreasi dengan danau buatan, area piknik, dan wahana permainan air yang menyenangkan.",
+    "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.4,
+    "viewers": 4700
+  },
+  {
+    "title": "Kawah Putih Sipatu",
+    "city": "Dau",
+    "category": "Alam",
+    "content": "Kawah alam dengan pemandangan spektakuler dan area trekking yang menantang dengan pemandangan puncak gunung.",
+    "image": "https://images.unsplash.com/photo-1464207687429-7505649dae38?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.7,
+    "viewers": 7200
+  },
+  {
+    "title": "Pantai Balekambang",
+    "city": "Malang Selatan",
+    "category": "Pantai",
+    "content": "Pantai dengan pasir hitam yang unik dan pulau-pulau kecil di tengah laut yang dapat dikunjungi.",
+    "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=500&auto=format&fit=crop",
+    "rating": 4.6,
+    "viewers": 8900
+  }
+]

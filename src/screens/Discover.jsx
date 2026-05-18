@@ -1,11 +1,11 @@
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import axios from "axios";
 import { Droplets, Search, Sparkles } from "lucide-react-native";
-import { useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { ActivityIndicator, Animated, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
 import ItemGrid from "../components/ItemGrid";
-import { DestinationList } from "../data/destinations";
 
 const theme = colors.light;
 
@@ -15,6 +15,41 @@ const Discover = () => {
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const diffClampY = Animated.diffClamp(scrollY, 0, 100);
+
+  const [spotData, setSpotData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const getSpots = async () => {
+    try {
+      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
+      // Gunakan index sebagai ID unik
+      const spotsWithId = response.data.map((spot, index) => ({
+        ...spot,
+        id: (index + 1).toString(),
+      }));
+      setSpotData(spotsWithId);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // Biar bisa di-swipe ke bawah buat refresh
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      getSpots();
+      setRefreshing(false);
+    }, 1000);
+  }, []);
+
+  // Biar data selalu update tiap buka halaman ini
+  useFocusEffect(
+    useCallback(() => {
+      getSpots();
+    }, []),
+  );
 
   const headerY = diffClampY.interpolate({
     inputRange: [0, 100],
@@ -44,18 +79,24 @@ const Discover = () => {
         </View>
       </Animated.View>
 
-      {/* Animated FlatList tracking scroll */}
-      <Animated.FlatList
-        data={DestinationList}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ItemGrid item={item} />}
-        numColumns={3}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-        columnWrapperStyle={styles.columnWrapper}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
-        scrollEventThrottle={16} // Smooth animation
-      />
+      {loading ? (
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      ) : (
+        <Animated.FlatList
+          data={spotData} // <--- Ganti jadi state API
+          keyExtractor={(item, index) => (item?.id ? item.id.toString() : index.toString())}
+          renderItem={({ item }) => <ItemGrid item={item} />}
+          numColumns={3}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          columnWrapperStyle={styles.columnWrapper}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+          scrollEventThrottle={16}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        />
+      )}
     </SafeAreaView>
   );
 };

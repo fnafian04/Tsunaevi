@@ -1,13 +1,19 @@
 import { useNavigation } from "@react-navigation/native";
+import axios from "axios";
 import { ArrowLeft } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
 
 const theme = colors.light;
 
 const AddSpotForm = () => {
+  const [loading, setLoading] = useState(false);
+  const navigation = useNavigation(); // <-- Pindahkan ke atas
+  const [spotData, setSpotData] = useState({ title: "", content: "", category: {} }); // <-- Pindahkan ke atas
+  const [image, setImage] = useState("");
+
   const dataCategory = [
     { id: 1, name: "Akuarium" },
     { id: 2, name: "Pantai" },
@@ -17,15 +23,34 @@ const AddSpotForm = () => {
     { id: 6, name: "Edukasi" },
   ];
 
-  const [spotData, setSpotData] = useState({ title: "", content: "", category: {} });
-  const [image, setImage] = useState("");
-  const navigation = useNavigation();
-
   const handleChange = (key, value) => {
     setSpotData({ ...spotData, [key]: value });
   };
 
+  // V-- Pindahkan handleUpload ke sini (setelah semua state dideklarasikan) --V
+  const handleUpload = async () => {
+    setLoading(true);
+    try {
+      await axios.post("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots", {
+        title: spotData.title,
+        category: spotData.category.name || "Umum",
+        content: spotData.content,
+        image: image,
+        city: "Malang", 
+        rating: 0, 
+        viewers: 0, 
+        createdAt: new Date().toISOString(),
+      });
+      setLoading(false);
+      navigation.navigate("MainApp", { screen: "Discover" }); 
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+    }
+  };
+
   return (
+    // ... (kode JSX return kamu sama persis seperti sebelumnya) ...
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()}>
@@ -68,8 +93,11 @@ const AddSpotForm = () => {
       </ScrollView>
 
       <View style={styles.bottomBar}>
-        <Pressable style={({ pressed }) => [styles.button, { opacity: pressed ? 0.8 : 1 }]} onPress={() => navigation.goBack()}>
-          <Text style={styles.buttonLabel}>Unggah Spot</Text>
+        <Pressable
+          style={({ pressed }) => [styles.button, { opacity: pressed ? 0.8 : 1 }]}
+          onPress={handleUpload} // <--- Tambahkan ini
+        >
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonLabel}>Unggah Spot</Text>}
         </Pressable>
       </View>
     </SafeAreaView>

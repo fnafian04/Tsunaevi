@@ -3,10 +3,10 @@ import { createStackNavigator, TransitionPresets } from "@react-navigation/stack
 import { Bookmark as BookmarkIcon, Compass, Home as HomeIcon, User } from "lucide-react-native";
 import colors from "../../assets/theme/colors";
 
-// Import Screens Bab 4
 import AddSpotForm from "../screens/AddSpotForm";
 import Bookmark from "../screens/Bookmark";
 import Discover from "../screens/Discover";
+import EditSpotForm from "../screens/EditSpotForm";
 import Home from "../screens/Home";
 import Login from "../screens/Login";
 import Profile from "../screens/Profile";
@@ -93,6 +93,18 @@ const Router = () => {
       />
       <Stack.Screen name="SearchPage" component={Search} options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }} />
       <Stack.Screen name="AddSpot" component={AddSpotForm} options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }} />
+      <Stack.Screen
+        name="EditSpot"
+        component={EditSpotForm}
+        options={{
+          headerShown: false,
+          animationEnabled: true,
+          animationTypeForReplace: "pop",
+          gestureEnabled: true,
+          gestureDirection: "horizontal",
+          ...TransitionPresets.SlideFromRightIOS,
+        }}
+      />
     </Stack.Navigator>
   );
 };

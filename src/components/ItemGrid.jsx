@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { MapPin, Star, Ticket, Users } from "lucide-react-native";
 import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import colors from "../../assets/theme/colors";
+import { formatNumber } from "../../utils/formatNumber";
 
 const theme = colors.light; // eslint-disable-line no-unused-vars
 const { width } = Dimensions.get("window");
@@ -12,8 +13,9 @@ const cardWidth = (width - 4) / 3;
 const ItemGrid = ({ item }) => {
   const navigation = useNavigation();
   return (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9} onPress={() => navigation.navigate("SpotDetail", { spotId: item.id })}>
-      <Image style={styles.cardImage} source={item.image} contentFit="cover" transition={300} />
+    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9} onPress={() => navigation.navigate("SpotDetail", { spot: item })}>
+      {/* V-- Ubah bagian ini jadi { uri: item.image } --V */}
+      <Image style={styles.cardImage} source={typeof item.image === "string" ? { uri: item.image } : item.image} contentFit="cover" transition={300} />
 
       <View style={styles.textOverlay}>
         <View style={styles.textStack}>
@@ -37,7 +39,7 @@ const ItemGrid = ({ item }) => {
 
             <View style={{ width: 8 }} />
             <Users color="#E2E8F0" size={9} style={styles.iconShadow} />
-            <Text style={styles.statsText}>{item.viewers}</Text>
+            <Text style={styles.statsText}>{formatNumber(item.viewers)}</Text>
           </View>
         </View>
       </View>

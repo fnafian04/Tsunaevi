@@ -1,12 +1,13 @@
 import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { Menu, Plus, Settings } from "lucide-react-native";
-import { FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
 import ItemGrid from "../components/ItemGrid";
-import { DestinationList } from "../data/destinations";
 import { ProfileData } from "../data/profiledata";
+import axios from "axios";
+import { useState, useEffect } from "react";
 
 const theme = colors.light;
 
@@ -20,7 +21,27 @@ const formatNumber = (number) => {
 
 const Profile = () => {
   const navigation = useNavigation();
-  const historyData = DestinationList.slice(1);
+  const [historyData, setHistoryData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getHistory();
+  }, []);
+
+  const getHistory = async () => {
+    try {
+      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
+      const spotsWithId = response.data.map((spot, index) => ({
+        ...spot,
+        id: (index + 1).toString(),
+      }));
+      setHistoryData(spotsWithId.slice(1));
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+    }
+  };
 
   const renderHeader = () => (
     <View style={styles.headerWrapper}>
@@ -83,19 +104,27 @@ const Profile = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <FlatList
-        data={historyData}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ItemGrid item={item} />}
-        numColumns={3}
-        showsVerticalScrollIndicator={false}
-        ListHeaderComponent={renderHeader} // Memanggil desain profil di atas grid
-        contentContainerStyle={styles.listContent}
-        columnWrapperStyle={styles.columnWrapper}
-      />
-      <Pressable style={({ pressed }) => [styles.floatingButton, { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] }]} onPress={() => navigation.navigate("AddSpot")}>
-        <Plus color="#FFFFFF" size={24} />
-      </Pressable>
+      {loading ? (
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      ) : (
+        <>
+          <FlatList
+            data={historyData}
+            keyExtractor={(item) => item.id?.toString()}
+            renderItem={({ item }) => <ItemGrid item={item} />}
+            numColumns={3}
+            showsVerticalScrollIndicator={false}
+            ListHeaderComponent={renderHeader}
+            contentContainerStyle={styles.listContent}
+            columnWrapperStyle={styles.columnWrapper}
+          />
+          <Pressable style={({ pressed }) => [styles.floatingButton, { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] }]} onPress={() => navigation.navigate("AddSpot")}>
+            <Plus color="#FFFFFF" size={24} />
+          </Pressable>
+        </>
+      )}
     </SafeAreaView>
   );
 };

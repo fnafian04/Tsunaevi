@@ -1,9 +1,11 @@
 import { useNavigation } from "@react-navigation/native";
 import { Eye, EyeOff } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
+import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
+import { supabase } from "../libs/supabase";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const theme = colors.light;
 
@@ -19,11 +21,35 @@ const Login = () => {
     setLoginDisabled(!(email.trim() && password.trim()));
   }, [email, password]);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
+      if (error) {
+        if(error.message === "Invalid login credentials"){
+          Alert.alert("Error", "Email atau Password salah");
+        } else {
+          Alert.alert("Error", error.message);
+        }
+        setLoading(false);
+        return;
+      }
+      const currentTime = new Date().getTime();
+      await AsyncStorage.setItem('userData', JSON.stringify({
+        token: data.session.access_token,
+        expires: currentTime + data.session.expires_in * 1000,
+      }));
+  
+      setLoading(false);
       navigation.replace("MainApp"); // Pindah ke menu utama
-    }, 1500);
+    } catch(error) {
+      console.log(error);
+      Alert.alert("Error", error.message);
+      setLoading(false);
+    }
   };
 
   return (
@@ -53,7 +79,7 @@ const Login = () => {
           </View>
 
           <View style={styles.bottomSection}>
-            <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: isLoginDisabled ? theme.border : theme.primary }]} onPress={handleLogin} disabled={isLoginDisabled}>
+            <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: isLoginDisabled ? theme.border : theme.primary }]} onPress={handleLogin} disabled={isLoginDisabled || loading}>
               {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>LOG IN</Text>}
             </TouchableOpacity>
 

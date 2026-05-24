@@ -1,10 +1,10 @@
-import axios from "axios";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { LocationList } from "../data/locations";
 import ItemSmall from "./ItemSmall";
 import ListHorizontal from "./ListHorizontal";
+import { supabase } from "../libs/supabase";
 
 export default function ListSpot({ theme }) {
   // STATE u/ menyimpan filter lokasi yang dipilih
@@ -14,12 +14,9 @@ export default function ListSpot({ theme }) {
 
   const getSpots = async () => {
     try {
-      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
-      const spotsWithId = response.data.map((spot, index) => ({
-        ...spot,
-        id: (index + 1).toString(),
-      }));
-      setSpotData(spotsWithId);
+      const { data, error } = await supabase.from("spots").select("*").order("createdAt", { ascending: false });
+      if (error) throw error;
+      setSpotData(data || []);
       setLoading(false);
     } catch (error) {
       console.error(error);

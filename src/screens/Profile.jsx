@@ -1,13 +1,14 @@
 import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { Menu, Plus, Settings } from "lucide-react-native";
-import { FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
 import ItemGrid from "../components/ItemGrid";
 import { ProfileData } from "../data/profiledata";
-import axios from "axios";
-import { useState, useEffect } from "react";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 
@@ -30,17 +31,45 @@ const Profile = () => {
 
   const getHistory = async () => {
     try {
-      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
-      const spotsWithId = response.data.map((spot, index) => ({
-        ...spot,
-        id: (index + 1).toString(),
-      }));
-      setHistoryData(spotsWithId.slice(1));
+      const { data, error } = await supabase.from("spots").select("*").order("createdAt", { ascending: false });
+
+      if (error) throw error;
+
+      setHistoryData(data || []);
       setLoading(false);
     } catch (error) {
       console.error(error);
       setLoading(false);
     }
+  };
+
+  const handleLogout = async () => {
+    Alert.alert(
+      "Logout",
+      "Apakah Anda yakin ingin keluar?",
+      [
+        { text: "Batal", onPress: () => {}, style: "cancel" },
+        {
+          text: "Logout",
+          onPress: async () => {
+            try {
+              // Sign out dari Supabase
+              await supabase.auth.signOut();
+              
+              // Hapus token dari AsyncStorage
+              await AsyncStorage.removeItem("userData");
+              
+              // Navigate ke Login
+              navigation.replace("Login");
+            } catch (error) {
+              console.error("Logout error:", error);
+              Alert.alert("Error", "Gagal logout. Coba lagi.");
+            }
+          },
+          style: "destructive",
+        },
+      ],
+    );
   };
 
   const renderHeader = () => (
@@ -49,7 +78,7 @@ const Profile = () => {
       <View style={styles.topBar}>
         <Text style={styles.username}>{ProfileData.username}</Text>
         <View style={styles.topBarIcons}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={handleLogout}>
             <Settings color={theme.textMain} size={24} />
           </TouchableOpacity>
           <TouchableOpacity style={{ marginLeft: 15 }}>

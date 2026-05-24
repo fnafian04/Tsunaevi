@@ -1,10 +1,11 @@
 import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { ArrowLeft, Bookmark, Heart, MapPin, MessageCircle, Share2, Star, Users, MoreVertical, Edit, Trash } from "lucide-react-native";
-import { useRef, useState, useEffect } from "react";
-import { Animated, Dimensions, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, Alert, Modal, Pressable } from "react-native";
+import { ArrowLeft, Bookmark, Edit, Heart, MapPin, MessageCircle, MoreVertical, Share2, Star, Trash, Users } from "lucide-react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Alert, Animated, Dimensions, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import colors from "../../assets/theme/colors";
 import { formatNumber } from "../../utils/formatNumber";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 const { width } = Dimensions.get("window");
@@ -48,11 +49,15 @@ const SpotDetail = ({ route }) => {
         onPress: async () => {
           try {
             setLoading(true);
-            await axios.delete(`https://6a01753836fb6ad04de0f3f9.mockapi.io/spots/${spotId}`);
+            const { error } = await supabase.from("spots").delete().eq("id", selectedSpot.id);
+
+            if (error) throw error;
+
+            Alert.alert("Sukses", "Spot berhasil dihapus");
             navigation.navigate("MainApp", { screen: "Discover" });
           } catch (error) {
             console.error(error);
-            Alert.alert("Error", "Gagal menghapus spot");
+            Alert.alert("Error", "Gagal menghapus spot: " + error.message);
           } finally {
             setLoading(false);
           }
@@ -166,7 +171,7 @@ const SpotDetail = ({ route }) => {
               style={styles.menuItem}
               onPress={() => {
                 setMenuVisible(false);
-                navigation.navigate("EditSpot", { spotId: selectedSpot.id });
+                navigation.navigate("EditSpot", { spot: selectedSpot });
               }}
             >
               <Edit color={theme.textMain} size={20} />

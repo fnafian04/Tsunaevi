@@ -1,11 +1,11 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import axios from "axios";
 import { Droplets, Search, Sparkles } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
 import ItemGrid from "../components/ItemGrid";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 
@@ -22,16 +22,15 @@ const Discover = () => {
 
   const getSpots = async () => {
     try {
-      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
-      // Gunakan index sebagai ID unik
-      const spotsWithId = response.data.map((spot, index) => ({
-        ...spot,
-        id: (index + 1).toString(),
-      }));
-      setSpotData(spotsWithId);
+      const { data, error } = await supabase.from("spots").select("*").order("createdAt", { ascending: false });
+
+      if (error) throw error;
+
+      setSpotData(data || []);
       setLoading(false);
     } catch (error) {
       console.error(error);
+      setLoading(false);
     }
   };
 

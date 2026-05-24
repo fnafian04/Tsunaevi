@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, ActivityIndicator } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeft, MoreVertical } from "lucide-react-native";
-import ItemBookmarkGrid from "../components/ItemBookmarkGrid";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
-import axios from "axios";
+import ItemBookmarkGrid from "../components/ItemBookmarkGrid";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 
@@ -18,12 +18,11 @@ const Bookmark = () => {
 
   const getBookmarks = async () => {
     try {
-      const response = await axios.get("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots");
-      const spotsWithId = response.data.map((spot, index) => ({
-        ...spot,
-        id: (index + 1).toString(),
-      }));
-      setBookmarkedSpots(spotsWithId.slice(0, 6));
+      const { data, error } = await supabase.from("spots").select("*").order("createdAt", { ascending: false }).limit(5);
+
+      if (error) throw error;
+
+      setBookmarkedSpots(data || []);
       setLoading(false);
     } catch (error) {
       console.error(error);

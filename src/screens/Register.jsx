@@ -1,9 +1,10 @@
 import { useNavigation } from "@react-navigation/native";
 import { Eye, EyeOff } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View, Alert, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 
@@ -12,15 +13,68 @@ const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const [isSignupDisabled, setSignupDisabled] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setSignupDisabled(!(name.trim() && email.trim() && password.trim()));
-  }, [name, email, password]);
+    setSignupDisabled(!(name.trim() && email.trim() && password.trim() && confirmPassword.trim()));
+  }, [name, email, password, confirmPassword]);
 
-  const handleRegister = () => {
-    navigation.navigate("Login");
+  const handleRegister = async () => {
+    let errorMessage = "";
+
+    if (password !== confirmPassword) {
+      errorMessage = "Password dan konfirmasi password tidak cocok.";
+    } else if (password.length < 8) {
+      errorMessage = "Panjang kata sandi harus minimal 8 karakter.";
+    } else {
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).+$/;
+      if (!passwordRegex.test(password)) {
+        errorMessage = "Password harus mengandung kombinasi huruf dan angka.";
+      }
+    }
+
+    if (errorMessage) {
+      Alert.alert("Error", errorMessage);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data: authData, error: signUpError } = await supabase.auth.signUp(
+        { email, password }
+      );
+      if (signUpError) throw signUpError;
+
+      const { error: insertError } = await supabase.from("users").upsert({
+        id: authData.user.id,
+        full_name: name,
+        email: email,
+        photo_url: `https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=2680&q=80`,
+        followers_count: 0,
+        following_count: 0,
+        total_post: 0,
+        created_at: new Date().toISOString(),
+      });
+
+      if (insertError) {
+        console.error("Insert error:", insertError);
+        throw insertError;
+      }
+
+      console.log("User added!");
+
+      setLoading(false);
+      Alert.alert("Sukses", "Registrasi berhasil! Silakan login.");
+      navigation.navigate("Login");
+    } catch (error) {
+      setLoading(false);
+      console.log("Registration Error:", error);
+      Alert.alert("Error", error.message);
+    }
   };
 
   return (
@@ -54,12 +108,20 @@ const Register = () => {
                     <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>{passwordVisible ? <Eye color={theme.textSub} size={20} /> : <EyeOff color={theme.textSub} size={20} />}</TouchableOpacity>
                   </View>
                 </View>
+
+                <View>
+                  <Text style={styles.label}>Konfirmasi Password</Text>
+                  <View style={styles.inputContainer}>
+                    <TextInput style={styles.input} placeholder="Ulangi password" placeholderTextColor={theme.textSub} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!confirmPasswordVisible} />
+                    <TouchableOpacity onPress={() => setConfirmPasswordVisible(!confirmPasswordVisible)}>{confirmPasswordVisible ? <Eye color={theme.textSub} size={20} /> : <EyeOff color={theme.textSub} size={20} />}</TouchableOpacity>
+                  </View>
+                </View>
               </View>
             </View>
 
             <View style={styles.bottomSection}>
-              <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: isSignupDisabled ? theme.border : theme.primary }]} onPress={handleRegister} disabled={isSignupDisabled}>
-                <Text style={styles.btnText}>DAFTAR</Text>
+              <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: isSignupDisabled ? theme.border : theme.primary }]} onPress={handleRegister} disabled={isSignupDisabled || loading}>
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>DAFTAR</Text>}
               </TouchableOpacity>
               <View style={styles.registerRow}>
                 <Text style={styles.registerText}>Sudah punya akun? </Text>

@@ -1,18 +1,19 @@
 import { useNavigation } from "@react-navigation/native";
-import axios from "axios";
 import { ArrowLeft } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 
 const EditSpotForm = ({ route }) => {
-  const { spotId } = route.params;
+  const { spot } = route.params;
+  const spotId = spot?.id;
   const navigation = useNavigation();
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [spotData, setSpotData] = useState({ title: "", content: "", category: {} });
   const [image, setImage] = useState("");
 
@@ -29,46 +30,56 @@ const EditSpotForm = ({ route }) => {
     setSpotData({ ...spotData, [key]: value });
   };
 
-  // V-- Mengambil data lama (GET) untuk mengisi form otomatis --V
+  // V-- Populate form dari spot data yang dikirim --V
   useEffect(() => {
-    const fetchSpot = async () => {
+    if (spot) {
       try {
-        const response = await axios.get(`https://6a01753836fb6ad04de0f3f9.mockapi.io/spots/${spotId}`);
-        const data = response.data;
-        if (data) {
-          // Cari ID kategori berdasarkan nama kategori dari API
-          const catMatch = dataCategory.find((c) => c.name === data.category);
-          setSpotData({
-            title: data.title,
-            content: data.content,
-            category: catMatch ? { id: catMatch.id, name: catMatch.name } : {},
-          });
-          setImage(data.image);
-        }
+        // Cari ID kategori berdasarkan nama kategori dari spot data
+        const catMatch = dataCategory.find((c) => c.name === spot.category);
+        setSpotData({
+          title: spot.title || "",
+          content: spot.content || "",
+          category: catMatch ? { id: catMatch.id, name: catMatch.name } : {},
+        });
+        setImage(spot.image || "");
       } catch (error) {
-        console.error("Error fetching spot:", error);
-      } finally {
-        setLoading(false);
+        console.error("Error loading spot data:", error);
       }
-    };
+    }
+  }, [spot]);
 
-    fetchSpot();
-  }, [spotId]);
-
-  // V-- Mengirim data yang sudah diedit (PUT) ke MockAPI --V
+  // V-- Mengirim data yang sudah diedit (PUT) ke Supabase --V
   const handleUpdate = async () => {
+    if (!spotId) {
+      alert("Error: Spot ID tidak ditemukan!");
+      return;
+    }
+
+    if (!spotData.title || !spotData.content || !image) {
+      alert("Mohon isi semua field!");
+      return;
+    }
+
     setLoading(true);
     try {
-      await axios.put(`https://6a01753836fb6ad04de0f3f9.mockapi.io/spots/${spotId}`, {
-        title: spotData.title,
-        content: spotData.content,
-        image: image,
-        category: spotData.category.name || "Umum",
-      });
+      const { error } = await supabase
+        .from("spots")
+        .update({
+          title: spotData.title,
+          content: spotData.content,
+          image: image,
+          category: spotData.category.name || "Umum",
+        })
+        .eq("id", spotId);
+
+      if (error) throw error;
+
+      alert("Spot berhasil diperbarui!");
       setLoading(false);
-      navigation.navigate("SpotDetail", { spotId }); // Balik ke halaman detail
+      navigation.goBack(); // Balik ke halaman detail
     } catch (error) {
       console.error(error);
+      alert("Gagal memperbarui spot: " + error.message);
       setLoading(false);
     }
   };
@@ -120,13 +131,6 @@ const EditSpotForm = ({ route }) => {
           {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonLabel}>Update Spot</Text>}
         </Pressable>
       </View>
-
-      {/* Tampilkan loading di tengah saat pertama kali ngambil data */}
-      {loading && spotData.title === "" && (
-        <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color={theme.primary} />
-        </View>
-      )}
     </SafeAreaView>
   );
 };
@@ -140,7 +144,6 @@ const styles = StyleSheet.create({
   bottomBar: { backgroundColor: theme.background, paddingHorizontal: 20, paddingVertical: 15, borderTopWidth: 1, borderTopColor: theme.border },
   button: { paddingVertical: 12, backgroundColor: theme.primary, borderRadius: 12, alignItems: "center" },
   buttonLabel: { fontSize: 16, fontWeight: "bold", color: "#fff" },
-  loadingOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.3)", justifyContent: "center", alignItems: "center" },
 });
 
 const textinput = StyleSheet.create({

@@ -20,7 +20,7 @@
   {
     "title": "Predator Fun Park",
     "city": "Junrejo",
-    "category": "Taman Hiburan",
+    "category": "Edukasi",
     "content": "Taman bermain dengan berbagai atraksi keluarga dan wahana permainan yang seru untuk anak-anak dan dewasa.",
     "image": "https://images.unsplash.com/photo-1539571696357-c8fbb498aa5f?q=80&w=500&auto=format&fit=crop",
     "rating": 4.5,
@@ -29,7 +29,7 @@
   {
     "title": "Kolam Renang Dau Lestari",
     "city": "Dau",
-    "category": "Kolam Renang",
+    "category": "Waterpark",
     "content": "Kolam renang modern dengan fasilitas lengkap termasuk area bermain anak, whirlpool, dan sauna.",
     "image": "https://images.unsplash.com/photo-1576610616656-d3aa5d1f4534?q=80&w=500&auto=format&fit=crop",
     "rating": 4.3,
@@ -47,7 +47,7 @@
   {
     "title": "Jatim Park 2",
     "city": "Batu",
-    "category": "Taman Hiburan",
+    "category": "Edukasi",
     "content": "Taman hiburan keluarga dengan berbagai zona wahana menarik dan pertunjukan interaktif yang edukatif.",
     "image": "https://images.unsplash.com/photo-1549414564-daf1e82fcc64?q=80&w=500&auto=format&fit=crop",
     "rating": 4.6,
@@ -56,7 +56,7 @@
   {
     "title": "Coban Rondо Waterfall",
     "city": "Singosari",
-    "category": "Alam",
+    "category": "Konservasi",
     "content": "Air terjun yang indah dengan kolam alami untuk bermain air dan hiking trail yang menyenangkan di hutan tropis.",
     "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=500&auto=format&fit=crop",
     "rating": 4.9,
@@ -65,7 +65,7 @@
   {
     "title": "Eco Green Park",
     "city": "Junrejo",
-    "category": "Taman",
+    "category": "Konservasi",
     "content": "Taman ekowisata dengan berbagai atraksi edukatif tentang lingkungan dan area bermain yang ramah anak.",
     "image": "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=500&auto=format&fit=crop",
     "rating": 4.4,
@@ -74,7 +74,7 @@
   {
     "title": "Museum Angkut",
     "city": "Batu",
-    "category": "Museum",
+    "category": "Edukasi",
     "content": "Museum transportasi interaktif dengan koleksi kendaraan dari berbagai era dan zona yang edukatif.",
     "image": "https://images.unsplash.com/photo-150784272343-583f20270319?q=80&w=500&auto=format&fit=crop",
     "rating": 4.7,
@@ -83,7 +83,7 @@
   {
     "title": "Air Terjun Coban Talun",
     "city": "Dau",
-    "category": "Alam",
+    "category": "Konservasi",
     "content": "Air terjun yang eksotis dengan tiga tingkat yang bisa diakses dengan jembatan gantung dan trek hiking.",
     "image": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?q=80&w=500&auto=format&fit=crop",
     "rating": 4.8,
@@ -92,7 +92,7 @@
   {
     "title": "Selecta Recreational Park",
     "city": "Malang Selatan",
-    "category": "Taman Hiburan",
+    "category": "Edukasi",
     "content": "Taman rekreasi dengan pemandangan alam yang spektakuler dan berbagai wahana untuk seluruh keluarga.",
     "image": "https://images.unsplash.com/photo-1511379938547-c1f69b13d835?q=80&w=500&auto=format&fit=crop",
     "rating": 4.5,
@@ -101,7 +101,7 @@
   {
     "title": "Kebun Bunga Celosia",
     "city": "Singosari",
-    "category": "Taman",
+    "category": "Konservasi",
     "content": "Kebun bunga tematik dengan berbagai jenis tanaman hias dan spot foto yang Instagrammable.",
     "image": "https://images.unsplash.com/photo-1585493899236-ede5d45b925f?q=80&w=500&auto=format&fit=crop",
     "rating": 4.3,
@@ -110,7 +110,7 @@
   {
     "title": "Batu Night Spectacular",
     "city": "Batu",
-    "category": "Taman Malam",
+    "category": "Edukasi",
     "content": "Taman hiburan malam yang spektakuler dengan berbagai atraksi cahaya dan pertunjukan yang memukau.",
     "image": "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?q=80&w=500&auto=format&fit=crop",
     "rating": 4.6,
@@ -119,7 +119,7 @@
   {
     "title": "Taman Rekreasi Sengkaling",
     "city": "Junrejo",
-    "category": "Taman",
+    "category": "Edukasi",
     "content": "Taman rekreasi dengan danau buatan, area piknik, dan wahana permainan air yang menyenangkan.",
     "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=500&auto=format&fit=crop",
     "rating": 4.4,
@@ -128,7 +128,7 @@
   {
     "title": "Kawah Putih Sipatu",
     "city": "Dau",
-    "category": "Alam",
+    "category": "Konservasi",
     "content": "Kawah alam dengan pemandangan spektakuler dan area trekking yang menantang dengan pemandangan puncak gunung.",
     "image": "https://images.unsplash.com/photo-1464207687429-7505649dae38?q=80&w=500&auto=format&fit=crop",
     "rating": 4.7,

@@ -1,8 +1,10 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import colors from "../../assets/theme/colors";
+import { seedDatabase } from "../libs/seedData";
 
 const theme = colors.light;
 
@@ -18,11 +20,71 @@ const SplashScreen = () => {
       useNativeDriver: true,
     }).start();
 
-    // Pindah ke Login setelah 2 detik
-    setTimeout(() => {
-      navigation.replace("Login");
-    }, 2000);
-  }, [fadeAnim, navigation]);
+    // Seed database terlebih dahulu, lalu check token
+    initializeApp();
+  }, [fadeAnim]);
+
+  const initializeApp = async () => {
+    try {
+      // Check apakah sudah pernah di-seed
+      const seeded = await AsyncStorage.getItem("databaseSeeded");
+
+      if (!seeded) {
+        console.log("🌱 First time launch, seeding database...");
+        const seedResult = await seedDatabase();
+        if (seedResult.success) {
+          await AsyncStorage.setItem("databaseSeeded", "true");
+          console.log("✅ Database seeded:", seedResult.message);
+        } else {
+          console.log("⚠️ Seeding result:", seedResult.message);
+        }
+      } else {
+        console.log("✅ Database already seeded");
+      }
+
+      // After seeding, check token
+      checkToken();
+    } catch (error) {
+      console.error("Error initializing app:", error);
+      checkToken(); // Still continue with token check
+    }
+  };
+
+  const checkToken = async () => {
+    try {
+      const userDataJSON = await AsyncStorage.getItem("userData");
+      if (userDataJSON) {
+        const userData = JSON.parse(userDataJSON);
+        const { token, expires } = userData;
+
+        if (token && expires) {
+          const currentTime = new Date().getTime();
+          if (currentTime <= expires) {
+            setTimeout(() => {
+              navigation.replace("MainApp");
+            }, 1500);
+          } else {
+            setTimeout(() => {
+              navigation.replace("Login");
+            }, 1500);
+          }
+        } else {
+          setTimeout(() => {
+            navigation.replace("Login");
+          }, 1500);
+        }
+      } else {
+        setTimeout(() => {
+          navigation.replace("Login");
+        }, 1500);
+      }
+    } catch (error) {
+      console.error("Error retrieving token data:", error);
+      setTimeout(() => {
+        navigation.replace("Login");
+      }, 1500);
+    }
+  };
 
   return (
     <View style={styles.container}>

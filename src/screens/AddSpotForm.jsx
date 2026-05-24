@@ -1,10 +1,10 @@
 import { useNavigation } from "@react-navigation/native";
-import axios from "axios";
 import { ArrowLeft } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../../assets/theme/colors";
+import { supabase } from "../libs/supabase";
 
 const theme = colors.light;
 
@@ -27,24 +27,37 @@ const AddSpotForm = () => {
     setSpotData({ ...spotData, [key]: value });
   };
 
-  // V-- Pindahkan handleUpload ke sini (setelah semua state dideklarasikan) --V
+  // V-- Upload spot ke Supabase --V
   const handleUpload = async () => {
+    if (!spotData.title || !spotData.content || !image) {
+      alert("Mohon isi semua field!");
+      return;
+    }
+
     setLoading(true);
     try {
-      await axios.post("https://6a01753836fb6ad04de0f3f9.mockapi.io/spots", {
-        title: spotData.title,
-        category: spotData.category.name || "Umum",
-        content: spotData.content,
-        image: image,
-        city: "Malang", 
-        rating: 0, 
-        viewers: 0, 
-        createdAt: new Date().toISOString(),
-      });
+      const { data, error } = await supabase
+        .from("spots")
+        .insert({
+          title: spotData.title,
+          category: spotData.category.name || "Umum",
+          content: spotData.content,
+          image: image,
+          city: "Malang",
+          rating: 0,
+          viewers: 0,
+          createdAt: new Date().toISOString(),
+        })
+        .select();
+
+      if (error) throw error;
+
+      alert("Spot berhasil ditambahkan!");
       setLoading(false);
-      navigation.navigate("MainApp", { screen: "Discover" }); 
+      navigation.navigate("MainApp", { screen: "Discover" });
     } catch (error) {
       console.error(error);
+      alert("Gagal menambahkan spot: " + error.message);
       setLoading(false);
     }
   };
